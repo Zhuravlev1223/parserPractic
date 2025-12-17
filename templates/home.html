@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - {{ block.super }}{% endblock %}
+
+{% block content %}
+<h2>📊 Статистика парсинга</h2>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_articles }}</div>
+        <div class="stat-label">Всего статей</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ today_articles }}</div>
+        <div class="stat-label">Сегодня</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ week_articles }}</div>
+        <div class="stat-label">За неделю</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_tasks }}</div>
+        <div class="stat-label">Задач парсинга</div>
+    </div>
+</div>
+
+<h2>🔥 Последние новости</h2>
+
+{% if latest_articles %}
+    <div class="article-list">
+        {% for article in latest_articles %}
+        <div class="article-item">
+            <div class="article-title">
+                <a href="{% url 'article_detail' article.id %}">{{ article.title }}</a>
+            </div>
+            <div class="article-meta">
+                📅 {{ article.published_date|date:"d.m.Y H:i" }}
+                {% if article.description %}
+                    | {{ article.description|truncatechars:100 }}
+                {% endif %}
+            </div>
+            <a href="{{ article.url }}" class="article-link" target="_blank">
+                🔗 Читать на Hacker News
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'articles_list' %}" class="btn">
+            📋 Показать все статьи ({{ total_articles }})
+        </a>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h3>📰 Статьи не найдены</h3>
+        <p>Запустите парсер, чтобы собрать последние новости с Hacker News</p>
+        <div style="margin-top: 1rem;">
+            <a href="/admin/" class="btn">⚙️ Перейти в админку</a>
+            <a href="/api/v1/articles/latest/" class="btn btn-secondary">📡 Проверить API</a>
+        </div>
+    </div>
+{% endif %}
+
+{% if active_tasks %}
+    <h2 style="margin-top: 3rem;">⚙️ Активные задачи парсинга</h2>
+    <div class="article-list">
+        {% for task in active_tasks %}
+        <div class="article-item">
+            <div class="article-title">{{ task.name }}</div>
+            <div class="article-meta">
+                🌐 {{ task.url }}<br>
+                📊 Статус: {{ task.get_status_display }}<br>
+                📈 Глубина: {{ task.depth }} | 📰 Максимум: {{ task.max_articles }} статей
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

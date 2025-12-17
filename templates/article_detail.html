@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="article-detail">
+    <div class="article-meta" style="margin-bottom: 2rem;">
+        <h1>{{ article.title }}</h1>
+        <div style="margin-top: 1rem;">
+            📅 <strong>Дата публикации:</strong> {{ article.published_date|date:"d.m.Y H:i" }}<br>
+            📝 <strong>Дата создания записи:</strong> {{ article.created_at|date:"d.m.Y H:i" }}<br>
+            🔄 <strong>Последнее обновление:</strong> {{ article.updated_at|date:"d.m.Y H:i" }}
+        </div>
+    </div>
+    
+    {% if article.description %}
+    <div style="margin: 2rem 0; padding: 1.5rem; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #667eea;">
+        <h3 style="margin-bottom: 1rem; color: #2c3e50;">📋 Описание</h3>
+        <p style="line-height: 1.6; color: #555;">{{ article.description|linebreaks }}</p>
+    </div>
+    {% endif %}
+    
+    <div style="text-align: center; margin: 3rem 0;">
+        <a href="{{ article.url }}" class="btn" target="_blank" style="font-size: 1.1rem; padding: 1rem 2rem;">
+            🔗 Открыть оригинальную статью на Hacker News
+        </a>
+    </div>
+    
+    <div style="background: #e8f4fd; padding: 1.5rem; border-radius: 8px; margin: 2rem 0;">
+        <h4 style="color: #2c3e50; margin-bottom: 1rem;">ℹ️ Информация</h4>
+        <p style="color: #555; line-height: 1.6;">
+            Эта статья была автоматически собрана парсером с сайта 
+            <a href="https://news.ycombinator.com/" target="_blank" style="color: #667eea;">Hacker News</a>. 
+            Парсер регулярно обновляет базу данных с новыми публикациями из мира технологий.
+        </p>
+    </div>
+    
+    <div style="text-align: center; margin-top: 3rem;">
+        <a href="{% url 'articles_list' %}" class="btn btn-secondary" style="margin-right: 1rem;">
+            📋 Все статьи
+        </a>
+        <a href="{% url 'home' %}" class="btn btn-secondary">
+            🏠 На главную
+        </a>
+    </div>
+</div>
+{% endblock %}

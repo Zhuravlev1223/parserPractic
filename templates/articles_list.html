@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Все статьи - {{ block.super }}{% endblock %}
+
+{% block content %}
+<h2>📋 Все статьи</h2>
+
+{% if articles %}
+    <div class="stats-grid" style="margin-bottom: 2rem;">
+        <div class="stat-card">
+            <div class="stat-number">{{ articles.paginator.count }}</div>
+            <div class="stat-label">Всего статей</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ page_obj.number }}</div>
+            <div class="stat-label">Страница</div>
+        </div>
+    </div>
+    
+    <div class="article-list">
+        {% for article in articles %}
+        <div class="article-item">
+            <div class="article-title">
+                <a href="{% url 'article_detail' article.id %}">{{ article.title }}</a>
+            </div>
+            <div class="article-meta">
+                📅 {{ article.published_date|date:"d.m.Y H:i" }}
+                {% if article.description %}
+                    | {{ article.description|truncatechars:150 }}
+                {% endif %}
+            </div>
+            <div style="margin-top: 1rem;">
+                <a href="{{ article.url }}" class="article-link" target="_blank" style="margin-right: 1rem;">
+                    🔗 Читать оригинал
+                </a>
+                <a href="{% url 'article_detail' article.id %}" class="btn btn-secondary">
+                    📖 Подробнее
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if articles.has_other_pages %}
+    <div class="pagination" style="margin-top: 2rem; text-align: center;">
+        {% if articles.has_previous %}
+            <a href="?page=1" class="btn btn-secondary">&laquo; Первая</a>
+            <a href="?page={{ articles.previous_page_number }}" class="btn btn-secondary">‹ Назад</a>
+        {% endif %}
+        
+        <span style="margin: 0 1rem; font-weight: bold;">
+            Страница {{ articles.number }} из {{ articles.paginator.num_pages }}
+        </span>
+        
+        {% if articles.has_next %}
+            <a href="?page={{ articles.next_page_number }}" class="btn btn-secondary">Вперёд ›</a>
+            <a href="?page={{ articles.paginator.num_pages }}" class="btn btn-secondary">Последняя &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+{% else %}
+    <div class="empty-state">
+        <h3>📰 Статьи не найдены</h3>
+        <p>В базе данных пока нет сохраненных статей.</p>
+        <div style="margin-top: 1rem;">
+            <a href="/admin/parser_app/parsetask/add/" class="btn">➕ Создать задачу парсинга</a>
+            <a href="{% url 'home' %}" class="btn btn-secondary">🏠 На главную</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
